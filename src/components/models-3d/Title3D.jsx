@@ -1,7 +1,7 @@
 import { Center, Float, Text3D } from "@react-three/drei"
 import { profile } from "../../data/portfolio"
 
-// Texto 3D con nombre y título profesional
+// Texto 3D flotante original del portafolio
 export default function Title3D() {
     const font = "/fonts/Earring_Regular.json"
     return (

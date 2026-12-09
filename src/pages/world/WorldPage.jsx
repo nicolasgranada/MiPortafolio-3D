@@ -1,26 +1,45 @@
-import { Suspense, useCallback, useMemo, useState } from "react"
-import { Canvas } from "@react-three/fiber"
+import { Suspense, useCallback, useMemo, useRef, useState } from "react"
+import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { KeyboardControls } from "@react-three/drei"
-import { Physics } from "@react-three/rapier"
 import * as THREE from "three"
-import Ambience from "../../components/Ambience"
-import Controls from "../../components/Controls"
-import Floor from "../../components/models-3d/Floor"
-import Library from "../../components/models-3d/Library"
-import Window from "../../components/models-3d/Window"
-import Player from "../../components/models-3d/Player"
-import ProjectObject from "../../components/models-3d/ProjectObject"
-import FallingBlocks from "../../components/models-3d/FallingBlocks"
-import Title3D from "../../components/models-3d/Title3D"
-import BlenderModel from "../../components/models-3d/BlenderModel"
-import RoomDecor from "../../components/models-3d/RoomDecor"
-import { Hud, Loader, Panels } from "../../components/ui/Overlay"
-import { blenderModels, projects } from "../../data/portfolio"
+import EscenaInicio from "../../components/start-screen/EscenaInicio"
+import MenuUI from "../../components/start-screen/MenuUI"
+import Modales from "../../components/start-screen/Modales"
+import PantallaCarga from "../../components/start-screen/PantallaCarga"
+import { Hud, Panels } from "../../components/ui/Overlay"
+import EscenaPortafolio from "./EscenaPortafolio"
+
+function CameraTransition({ onComplete }) {
+    const { camera } = useThree()
+    const startPosition = useRef(null)
+    const elapsed = useRef(0)
+    const completed = useRef(false)
+    const destination = useMemo(() => new THREE.Vector3(0, 3.2, 12), [])
+
+    useFrame((_, delta) => {
+        if (!startPosition.current) startPosition.current = camera.position.clone()
+        elapsed.current += delta
+        const progress = Math.min(elapsed.current / 1.8, 1)
+        const eased = progress * progress * (3 - 2 * progress)
+        camera.position.lerpVectors(startPosition.current, destination, eased)
+        camera.lookAt(0, THREE.MathUtils.lerp(0, 1.6, eased), THREE.MathUtils.lerp(0, 4, eased))
+
+        if (progress === 1 && !completed.current) {
+            completed.current = true
+            onComplete()
+        }
+    })
+
+    return null
+}
 
 const WorldPage = () => {
     const [engine, setEngine] = useState("detectando…")
     const [panel, setPanel] = useState(null)
     const [project, setProject] = useState(null)
+    const [stage, setStage] = useState("start")
+    const [sceneReady, setSceneReady] = useState(false)
+    const [activeModal, setActiveModal] = useState(null)
 
     const map = useMemo(() => [
         { name: "forward", keys: ["ArrowUp", "KeyW"] },
@@ -47,30 +66,51 @@ const WorldPage = () => {
         return new THREE.WebGLRenderer(props)
     }, [])
 
+    const startPortfolio = useCallback(() => {
+        setSceneReady(false)
+        setActiveModal(null)
+        setStage("loading")
+    }, [])
+    const onSceneReady = useCallback(() => setSceneReady(true), [])
+    const onLoadingComplete = useCallback(() => setStage("transition"), [])
+    const onTransitionComplete = useCallback(() => setStage("portfolio"), [])
+    const onProjectSelect = useCallback((selectedProject) => {
+        setPanel(null)
+        setProject(selectedProject)
+    }, [])
+    const setPortfolioPanel = useCallback((nextPanel) => {
+        setProject(null)
+        setPanel(nextPanel)
+    }, [])
+
     return (
         <>
             <KeyboardControls map={map}>
-                <Canvas shadows camera={{ position: [0, 2.8, 8], fov: 55 }} gl={createRenderer} dpr={[1, 1.75]}>
-                    <Ambience />
-                    <Controls />
-                    <Suspense fallback={null}>
-                        <Physics gravity={[0, -9.81, 0]}>
-                            <Floor />
-                            <Library position={[-5.4, 0, -2.75]} />
-                            <Window position={[5.6, 3.4, -3.08]} />
-                            <RoomDecor />
-                            <Player />
-                            <FallingBlocks />
-                            {blenderModels.map((m) => <BlenderModel key={m.url} {...m} />)}
-                        </Physics>
-                        <Title3D />
-                        {projects.map((p) => <ProjectObject key={p.id} project={p} onSelect={(x) => { setPanel(null); setProject(x) }} />)}
-                    </Suspense>
+                <Canvas shadows camera={{ position: [0, 1.5, 18], fov: 50 }} gl={createRenderer} dpr={[1, 1.5]}>
+                    {(stage === "start" || stage === "loading") && <EscenaInicio />}
+                    {stage !== "start" && (
+                        <Suspense fallback={null}>
+                            <EscenaPortafolio
+                                visible={stage === "transition" || stage === "portfolio"}
+                                navigable={stage === "portfolio"}
+                                onReady={onSceneReady}
+                                onProjectSelect={onProjectSelect}
+                            />
+                        </Suspense>
+                    )}
+                    {stage === "transition" && <CameraTransition onComplete={onTransitionComplete} />}
                 </Canvas>
             </KeyboardControls>
-            <Hud panel={panel} setPanel={(p) => { setProject(null); setPanel(p) }} engine={engine} />
-            <Panels panel={panel} setPanel={setPanel} project={project} setProject={setProject} />
-            <Loader />
+            <MenuUI visible={stage === "start"} onStart={startPortfolio} onOpenModal={setActiveModal} />
+            <Modales activeModal={stage === "start" ? activeModal : null} onClose={() => setActiveModal(null)} />
+            <PantallaCarga visible={stage === "loading"} sceneReady={sceneReady} onComplete={onLoadingComplete} />
+            {stage === "transition" && <div className="transition-curtain" aria-hidden="true" />}
+            {stage === "portfolio" && (
+                <>
+                    <Hud panel={panel} setPanel={setPortfolioPanel} engine={engine} />
+                    <Panels panel={panel} setPanel={setPortfolioPanel} project={project} setProject={setProject} />
+                </>
+            )}
         </>
     )
 }

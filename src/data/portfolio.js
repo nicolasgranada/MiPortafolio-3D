@@ -1,4 +1,4 @@
-// Contenido editable del portafolio (cambia aquí tus datos reales)
+// Contenido del portafolio.
 export const profile = {
   name: 'Nicolás Granada',
   title: 'Mi Portafolio Web 3D',
@@ -38,7 +38,7 @@ export const projects = [
     tech: ['Blender', 'Cursor', 'Visual Studio', 'Python'], kind: 'image', media: '/projects/juego.jpg', link: profile.github },
 ]
 
-// Modelos propios exportados desde Blender (.glb en /public/models). Ej: { url:'/models/escritorio.glb', position:[0,0,0], scale:1 }
+// Modelos propios exportados desde Blender (.glb en /public/models).
 export const blenderModels = [
   { url: '/models/split.glb', position: [-5.4, 3.55, -2.5], scale: 3.4 },
   { url: '/models/escritorio.glb', position: [0, 0, -1.0], scale: 2.4, solid: true, hideNodes: ['Cube', 'Cube.001', 'Plane'], materialColors: {
@@ -52,4 +52,17 @@ export const blenderModels = [
   }, solidColliders: [
     { args: [2.0, 0.12, 0.6], position: [0.7, 1.8, -1.3] },
   ] },
+  { url: '/models/tv.glb', position: [9.4, 0.90, 5], rotation: [0, -Math.PI / 2, 0], scale: 0.3, solid: true, hideNodes: ['Plane.004', 'Plane.005', 'Plane.006'], materialColors: {
+    'Material.002': '#1f2937',
+    'Material.003': '#3b82f6',
+    'Material.004': '#9ca3af',
+    'Material.005': '#111827',
+    'Material.006': '#374151',
+    'Material.007': '#d1d5db',
+    'Material.008': '#374151',
+    'Material.009': '#4b5563',
+    'Material.011': '#6b4226',
+    'Material.012': '#8b5e3c',
+    'Material.013': '#8b5e3c',
+  } },
 ]

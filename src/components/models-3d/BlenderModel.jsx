@@ -18,7 +18,7 @@ export default function BlenderModel({ url, solid = false, solidColliders = [], 
     })
     const model = <primitive object={scene} {...props} />
     return solid ? (
-        <RigidBody type="fixed" colliders={false}>
+        <RigidBody type="fixed" colliders={solidColliders.length ? false : "trimesh"}>
             {model}
             {solidColliders.map(({ args, position }, index) => (
                 <CuboidCollider key={index} args={args} position={position} />

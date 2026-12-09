@@ -13,7 +13,6 @@ export function Hud({ panel, setPanel, engine }) {
         <header className="hud">
             <div className="brand"><b>{profile.name}</b><span>{profile.title}</span></div>
             <nav>{items.map(([k, l]) => <button key={k} className={panel === k ? "act" : ""} onClick={() => setPanel(panel === k ? null : k)}>{l}</button>)}</nav>
-            <p className="hint">Arrastra para orbitar · Rueda para zoom · WASD/Flechas para moverte · Clic en los objetos flotantes</p>
             <span className="badge">Render: {engine}</span>
         </header>
     )
