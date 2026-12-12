@@ -3,10 +3,14 @@ import { useFrame } from "@react-three/fiber"
 import { useGLTF, useKeyboardControls } from "@react-three/drei"
 import { CapsuleCollider, RigidBody } from "@react-three/rapier"
 import * as THREE from "three"
+import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js"
 
 const PLAYER_MODEL = "/models/player.glb"
 const PLAYER_SCALE = 0.50
 const PLAYER_SIDE_AXIS = new THREE.Vector3(1, 0, 0)
+const PLAYER_FRONT_AXIS = new THREE.Vector3(0, 0, 1)
+const ARM_DOWN_ANGLE = THREE.MathUtils.degToRad(60) // baja los brazos desde la pose en T (ajusta este valor si los quieres más pegados o separados)
+const ARM_SWING = 0.5 // amplitud del vaivén de los brazos al caminar (rad)
 const PLAYER_MATERIAL_COLORS = {
     robot: "#38bdf8",
     metal: "#94a3b8",
@@ -21,6 +25,9 @@ export default function Player() {
     const walkBlend = useRef(0)
     const airBlend = useRef(0)
     const poseRotation = useRef(new THREE.Quaternion())
+    const armRotation = useRef(new THREE.Quaternion())
+    const handMatrix = useMemo(() => new THREE.Matrix4(), [])
+    const parentInverse = useMemo(() => new THREE.Matrix4(), [])
     const [, get] = useKeyboardControls()
     const cameraForward = useRef(new THREE.Vector3())
     const cameraRight = useRef(new THREE.Vector3())
@@ -28,12 +35,16 @@ export default function Player() {
     const { scene } = useGLTF(PLAYER_MODEL)
 
     const rig = useMemo(() => {
-        const armature = scene.getObjectByName("Armature")
+        // Copia propia del modelo en pose base: el GLB cacheado por useGLTF no se toca, así que remontar el
+        // componente (recarga en caliente, StrictMode) nunca parte de huesos que ya estaban girados.
+        const model = cloneSkinned(scene)
+        model.traverse((object) => { if (object.isSkinnedMesh) object.skeleton.pose() })
+        const armature = model.getObjectByName("Armature")
         if (!armature) throw new Error("player.glb is missing its Armature node")
-        const background = scene.getObjectByName("Plane")
+        const background = model.getObjectByName("Plane")
         if (background) background.visible = false
 
-        scene.traverse((object) => {
+        model.traverse((object) => {
             if (object.isMesh) {
                 object.castShadow = true
                 object.receiveShadow = true
@@ -51,11 +62,30 @@ export default function Player() {
             return bone
         }
 
+        // Las manos (hand ik) cuelgan del pecho como objetivos IK, no del brazo: se guarda su posición
+        // relativa al antebrazo en reposo para que acompañen al brazo y la malla no se estire.
+        model.updateMatrixWorld(true)
+        const linkHand = (forearmName, handName) => {
+            const forearm = getBone(forearmName)
+            const hand = getBone(handName)
+            const relation = forearm.matrixWorld.clone().invert().multiply(hand.matrixWorld)
+            return { forearm, hand, relation }
+        }
+
         return {
-            model: scene,
+            model,
+            // El hueso "arm socket" tiene pesos sobre el pecho: no se toca. Se gira el brazo (upper arm) desde su
+            // articulación; se guarda la orientación del hombro para expresar el giro en los ejes del pecho.
+            armSockets: {
+                leftArm: { rest: getBone("arm_socketL").quaternion.clone(), inverse: getBone("arm_socketL").quaternion.clone().invert() },
+                rightArm: { rest: getBone("arm_socketR").quaternion.clone(), inverse: getBone("arm_socketR").quaternion.clone().invert() },
+            },
+            handLinks: [linkHand("lower_armL", "hand_ikL"), linkHand("lower_armR", "hand_ikR")],
             bones: {
                 leftLeg: getBone("socketL"),
                 rightLeg: getBone("socketR"),
+                leftArm: getBone("upper_armL"),
+                rightArm: getBone("upper_armR"),
             },
         }
     }, [scene])
@@ -118,6 +148,23 @@ export default function Player() {
 
         poseLeg("leftLeg", stride * 0.55 - jumpPose * 0.25)
         poseLeg("rightLeg", -stride * 0.55 - jumpPose * 0.25)
+
+        // Brazos: caen a los lados (ya no en T) y se balancean en contrafase con las piernas
+        const poseArm = (name, down, swing) => {
+            const { rest, inverse } = rig.armSockets[name]
+            armRotation.current.setFromAxisAngle(PLAYER_FRONT_AXIS, down)
+            poseRotation.current.setFromAxisAngle(PLAYER_SIDE_AXIS, swing).multiply(armRotation.current)
+            // q' = S⁻¹ · R · S · q_reposo (R en ejes del pecho: bajar el brazo + balanceo adelante/atrás)
+            rig.bones[name].quaternion.copy(restRotations[name]).premultiply(rest).premultiply(poseRotation.current).premultiply(inverse)
+        }
+        poseArm("leftArm", -ARM_DOWN_ANGLE, -stride * ARM_SWING)
+        poseArm("rightArm", ARM_DOWN_ANGLE, stride * ARM_SWING)
+        rig.handLinks.forEach(({ forearm, hand, relation }) => {
+            forearm.updateWorldMatrix(true, false)
+            parentInverse.copy(hand.parent.matrixWorld).invert()
+            handMatrix.multiplyMatrices(parentInverse, forearm.matrixWorld).multiply(relation)
+            handMatrix.decompose(hand.position, hand.quaternion, hand.scale)
+        })
         if (visual.current) visual.current.position.y = Math.abs(Math.sin(phase * 2)) * 0.035 * walkBlend.current
 
         const controls = state.controls

@@ -40,6 +40,8 @@ const WorldPage = () => {
     const [stage, setStage] = useState("start")
     const [sceneReady, setSceneReady] = useState(false)
     const [activeModal, setActiveModal] = useState(null)
+    const [lightsEnabled, setLightsEnabled] = useState(true)
+    const [lightColor, setLightColor] = useState("#5eead4")
 
     const map = useMemo(() => [
         { name: "forward", keys: ["ArrowUp", "KeyW"] },
@@ -49,20 +51,20 @@ const WorldPage = () => {
         { name: "jump", keys: ["Space"] },
     ], [])
 
-    // WebGPU si está disponible; si no (o si falla) se usa WebGL
+    // WebGPU si está disponible; si no, WebGPURenderer con backend WebGL (los shaders TSL siguen funcionando).
+    // Último recurso: WebGLRenderer clásico (la escena usa materiales estándar sin shaders).
     const createRenderer = useCallback(async (props) => {
+        const { WebGPURenderer } = await import("three/webgpu")
         try {
-            if (navigator.gpu && (await navigator.gpu.requestAdapter())) {
-                const { WebGPURenderer } = await import("three/webgpu")
-                const renderer = new WebGPURenderer(props)
-                await renderer.init()
-                setEngine("WebGPU")
-                return renderer
-            }
+            const hasWebGPU = Boolean(navigator.gpu && (await navigator.gpu.requestAdapter()))
+            const renderer = new WebGPURenderer({ ...props, forceWebGL: !hasWebGPU })
+            await renderer.init()
+            setEngine(hasWebGPU ? "WebGPU" : "WebGL (respaldo)")
+            return renderer
         } catch (e) {
-            console.warn("WebGPU no disponible, usando WebGL", e)
+            console.warn("WebGPURenderer no disponible, usando WebGLRenderer", e)
         }
-        setEngine("WebGL (respaldo)")
+        setEngine("WebGL (clásico)")
         return new THREE.WebGLRenderer(props)
     }, [])
 
@@ -95,6 +97,8 @@ const WorldPage = () => {
                                 navigable={stage === "portfolio"}
                                 onReady={onSceneReady}
                                 onProjectSelect={onProjectSelect}
+                                lightsEnabled={lightsEnabled}
+                                lightColor={lightColor}
                             />
                         </Suspense>
                     )}
@@ -107,7 +111,15 @@ const WorldPage = () => {
             {stage === "transition" && <div className="transition-curtain" aria-hidden="true" />}
             {stage === "portfolio" && (
                 <>
-                    <Hud panel={panel} setPanel={setPortfolioPanel} engine={engine} />
+                    <Hud
+                        panel={panel}
+                        setPanel={setPortfolioPanel}
+                        engine={engine}
+                        lightsEnabled={lightsEnabled}
+                        setLightsEnabled={setLightsEnabled}
+                        lightColor={lightColor}
+                        setLightColor={setLightColor}
+                    />
                     <Panels panel={panel} setPanel={setPortfolioPanel} project={project} setProject={setProject} />
                 </>
             )}

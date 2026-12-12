@@ -52,7 +52,7 @@ export const blenderModels = [
   }, solidColliders: [
     { args: [2.0, 0.12, 0.6], position: [0.7, 1.8, -1.3] },
   ] },
-  { url: '/models/tv.glb', position: [9.4, 0.90, 5], rotation: [0, -Math.PI / 2, 0], scale: 0.3, solid: true, hideNodes: ['Plane.004', 'Plane.005', 'Plane.006'], materialColors: {
+  { url: '/models/tv.glb', position: [9.4, 0.90, 5], rotation: [0, -Math.PI / 2, 0], scale: 0.3, solid: true, hideNodes: ['Plane.004', 'Plane.005', 'Plane.006'], removeNodes: ['Plane.004', 'Plane.005'], materialColors: {
     'Material.002': '#1f2937',
     'Material.003': '#3b82f6',
     'Material.004': '#9ca3af',

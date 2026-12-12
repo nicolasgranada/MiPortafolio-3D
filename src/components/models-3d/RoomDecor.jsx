@@ -22,6 +22,23 @@ const Plant = () => (
     </group>
 )
 
+const DeskPlanter = () => (
+    <group position={[2.5, 2.01, -1.68]}>
+        <mesh castShadow receiveShadow>
+            <cylinderGeometry args={[0.2, 0.15, 0.32, 20, 1, true]} />
+            <meshStandardMaterial color="#c66b4b" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 0.15, 0]} castShadow>
+            <torusGeometry args={[0.19, 0.02, 8, 24]} />
+            <meshStandardMaterial color="#e08a63" roughness={0.62} />
+        </mesh>
+        <mesh position={[0, 0.145, 0]}>
+            <cylinderGeometry args={[0.16, 0.16, 0.012, 20]} />
+            <meshStandardMaterial color="#3f241c" roughness={0.9} />
+        </mesh>
+    </group>
+)
+
 const SideTable = () => (
     <group position={[7.4, 0, 1.1]}>
         <RigidBody type="fixed" colliders={false}>
@@ -71,6 +88,7 @@ export default function RoomDecor() {
     return (
         <>
             <Plant />
+            <DeskPlanter />
             <SideTable />
             <WallArt />
         </>

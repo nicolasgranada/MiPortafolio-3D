@@ -144,3 +144,15 @@ canvas{
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Control de hora del día (cielo con shader) */
+.timebox { position: fixed; bottom: 14px; left: 16px; display: flex; align-items: center; gap: 8px; font-size: .75rem; background: #0f172acc; padding: 6px 12px; border-radius: 10px; color: #e2e8f0; pointer-events: auto; }
+.timebox input { width: 130px; accent-color: #5eead4; }
+.timebox button { background: #ffffff14; border: 1px solid #ffffff30; color: inherit; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.timebox button:disabled { opacity: .4; cursor: default; }
+.lighting-control { position: fixed; bottom: 54px; left: 16px; display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 10px; color: #e2e8f0; background: #0f172acc; font-size: .75rem; pointer-events: auto; }
+.lighting-control button { display: inline-flex; align-items: center; border: 1px solid #ffffff30; border-radius: 999px; padding: 5px 10px; color: inherit; background: #ffffff14; cursor: pointer; }
+.lighting-control button[aria-checked="true"] { border-color: #5eead4; color: #99f6e4; }
+.lighting-color-control { display: inline-flex; align-items: center; gap: 6px; }
+.lighting-color-control input { width: 30px; height: 24px; padding: 2px; border: 1px solid #ffffff30; border-radius: 6px; background: transparent; cursor: pointer; }
+@media (max-width: 640px) { .lighting-control { bottom: 50px; left: 10px; } }
