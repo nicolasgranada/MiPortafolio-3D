@@ -49,6 +49,7 @@ const WorldPage = () => {
         { name: "left", keys: ["ArrowLeft", "KeyA"] },
         { name: "right", keys: ["ArrowRight", "KeyD"] },
         { name: "jump", keys: ["Space"] },
+        { name: "interact", keys: ["KeyE"] },
     ], [])
 
     // WebGPU si está disponible; si no, WebGPURenderer con backend WebGL (los shaders TSL siguen funcionando).

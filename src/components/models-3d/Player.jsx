@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import { useGLTF, useKeyboardControls } from "@react-three/drei"
-import { CapsuleCollider, RigidBody } from "@react-three/rapier"
+import { CapsuleCollider, RigidBody, useRapier } from "@react-three/rapier"
 import * as THREE from "three"
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js"
 
@@ -11,6 +11,9 @@ const PLAYER_SIDE_AXIS = new THREE.Vector3(1, 0, 0)
 const PLAYER_FRONT_AXIS = new THREE.Vector3(0, 0, 1)
 const ARM_DOWN_ANGLE = THREE.MathUtils.degToRad(60) // baja los brazos desde la pose en T (ajusta este valor si los quieres más pegados o separados)
 const ARM_SWING = 0.5 // amplitud del vaivén de los brazos al caminar (rad)
+const GRAB_DISTANCE = 5
+const HOLD_DISTANCE = 1.05
+const HOLD_HEIGHT = 1.15
 const PLAYER_MATERIAL_COLORS = {
     robot: "#38bdf8",
     metal: "#94a3b8",
@@ -18,10 +21,13 @@ const PLAYER_MATERIAL_COLORS = {
     blackscreen: "#0f172a",
 }
 
-export default function Player() {
-    const body = useRef()
+export default function Player({ bodyRef, interactableBodies = [], canInteract = false }) {
+    const localBody = useRef()
+    const body = bodyRef || localBody
     const visual = useRef()
     const jumpWasPressed = useRef(false)
+    const interactWasPressed = useRef(false)
+    const heldBody = useRef(null)
     const walkBlend = useRef(0)
     const airBlend = useRef(0)
     const poseRotation = useRef(new THREE.Quaternion())
@@ -29,9 +35,11 @@ export default function Player() {
     const handMatrix = useMemo(() => new THREE.Matrix4(), [])
     const parentInverse = useMemo(() => new THREE.Matrix4(), [])
     const [, get] = useKeyboardControls()
+    const { rapier } = useRapier()
     const cameraForward = useRef(new THREE.Vector3())
     const cameraRight = useRef(new THREE.Vector3())
     const movement = useRef(new THREE.Vector3())
+    const facingDirection = useRef(new THREE.Vector3(0, 0, -1))
     const { scene } = useGLTF(PLAYER_MODEL)
 
     const rig = useMemo(() => {
@@ -99,7 +107,9 @@ export default function Player() {
 
     useFrame((state, delta) => {
         if (!body.current) return
-        const { forward, back, left, right, jump } = get()
+        const { forward, back, left, right, jump, interact } = get()
+        const velocity = body.current.linvel()
+        const position = body.current.translation()
         const horizontal = (right ? 1 : 0) - (left ? 1 : 0)
         const vertical = (forward ? 1 : 0) - (back ? 1 : 0)
         state.camera.getWorldDirection(cameraForward.current)
@@ -112,9 +122,45 @@ export default function Player() {
             .addScaledVector(cameraForward.current, vertical)
         const isMoving = movement.current.lengthSq() > 0.001
         if (movement.current.lengthSq() > 1) movement.current.normalize()
+        if (isMoving) facingDirection.current.copy(movement.current)
 
-        const velocity = body.current.linvel()
-        const position = body.current.translation()
+        const interactPressed = interact && !interactWasPressed.current
+        interactWasPressed.current = interact
+        if (interactPressed && (canInteract || heldBody.current)) {
+            if (heldBody.current) {
+                heldBody.current.setBodyType(rapier.RigidBodyType.Dynamic, true)
+                heldBody.current.setLinvel(body.current.linvel(), true)
+                heldBody.current = null
+            } else {
+                const playerPosition = body.current.translation()
+                const nearestBody = interactableBodies
+                    .map((ref) => ref.current)
+                    .filter(Boolean)
+                    .map((candidate) => {
+                        const position = candidate.translation()
+                        const dx = position.x - playerPosition.x
+                        const dy = position.y - playerPosition.y
+                        const dz = position.z - playerPosition.z
+                        return { body: candidate, distanceSquared: dx * dx + dy * dy + dz * dz }
+                    })
+                    .filter(({ distanceSquared }) => distanceSquared <= GRAB_DISTANCE * GRAB_DISTANCE)
+                    .sort((a, b) => a.distanceSquared - b.distanceSquared)[0]
+
+                if (nearestBody) {
+                    nearestBody.body.setBodyType(rapier.RigidBodyType.KinematicPositionBased, true)
+                    heldBody.current = nearestBody.body
+                }
+            }
+        }
+
+        if (heldBody.current) {
+            heldBody.current.setNextKinematicTranslation({
+                x: position.x + facingDirection.current.x * HOLD_DISTANCE,
+                y: position.y + HOLD_HEIGHT,
+                z: position.z + facingDirection.current.z * HOLD_DISTANCE,
+            })
+        }
+
         const isGrounded = Math.abs(velocity.y) < 0.1 && position.y < 1.1
         const canJump = jump && !jumpWasPressed.current && isGrounded
         body.current.setLinvel({

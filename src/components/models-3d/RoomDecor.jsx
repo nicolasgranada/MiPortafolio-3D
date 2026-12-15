@@ -40,27 +40,55 @@ const DeskPlanter = () => (
 )
 
 const SideTable = () => (
-    <group position={[7.4, 0, 1.1]}>
-        <RigidBody type="fixed" colliders={false}>
-            <CuboidCollider args={[0.65, 0.45, 0.65]} position={[0, 0.75, 0]} />
-        </RigidBody>
-        <mesh position={[0, 1.45, 0]} castShadow receiveShadow>
-            <cylinderGeometry args={[0.72, 0.72, 0.12, 24]} />
-            <meshStandardMaterial color="#8a5a3a" roughness={0.55} />
+    <RigidBody
+        type="fixed"
+        position={[7.4, 0, 1.1]}
+        colliders={false}
+    >
+        <CuboidCollider args={[0.7, 0.06, 0.7]} position={[0, 1.44, 0]} />
+        {[-0.52, 0.52].flatMap((x) => [-0.52, 0.52].map((z) => (
+            <CuboidCollider key={`table-leg-collider-${x}-${z}`} args={[0.04, 0.7, 0.04]} position={[x, 0.7, z]} />
+        )))}
+        <CuboidCollider args={[0.2, 0.25, 0.2]} position={[0, 1.78, 0]} />
+        <mesh position={[0, 1.44, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[0.72, 0.72, 0.08, 32]} />
+            <meshPhysicalMaterial color="#b7e7ed" transparent opacity={0.42} roughness={0.12} metalness={0.08} />
         </mesh>
-        <mesh position={[0, 0.72, 0]} castShadow>
-            <cylinderGeometry args={[0.08, 0.12, 1.4, 12]} />
-            <meshStandardMaterial color="#252936" metalness={0.7} roughness={0.3} />
+        {[-0.52, 0.52].flatMap((x) => [-0.52, 0.52].map((z) => (
+            <mesh key={`table-leg-${x}-${z}`} position={[x, 0.7, z]} castShadow>
+                <cylinderGeometry args={[0.035, 0.045, 1.4, 12]} />
+                <meshStandardMaterial color="#aebbc4" metalness={0.78} roughness={0.24} />
+            </mesh>
+        )))}
+        <mesh position={[0, 1.72, 0]} scale={[0.18, 0.2, 0.18]} castShadow>
+            <sphereGeometry args={[1, 16, 12]} />
+            <meshPhysicalMaterial color="#c7f5f2" transparent opacity={0.36} roughness={0.08} />
         </mesh>
-        <mesh position={[0, 0.05, 0]} castShadow>
-            <cylinderGeometry args={[0.55, 0.7, 0.1, 16]} />
-            <meshStandardMaterial color="#252936" metalness={0.7} roughness={0.3} />
+        <mesh position={[0, 1.94, 0]} castShadow>
+            <cylinderGeometry args={[0.095, 0.12, 0.2, 16]} />
+            <meshPhysicalMaterial color="#c7f5f2" transparent opacity={0.36} roughness={0.08} />
         </mesh>
-        <mesh position={[0, 1.62, 0]} castShadow>
-            <cylinderGeometry args={[0.2, 0.15, 0.3, 16]} />
-            <meshStandardMaterial color="#f59e0b" emissive="#7c2d12" emissiveIntensity={0.25} />
+        <mesh position={[0, 2.04, 0]} rotation-x={Math.PI / 2}>
+            <torusGeometry args={[0.095, 0.012, 8, 20]} />
+            <meshStandardMaterial color="#d7f7f5" roughness={0.2} />
         </mesh>
-    </group>
+        {[
+            { x: -0.07, z: 0, color: "#f4a6b8" },
+            { x: 0.04, z: 0.04, color: "#f6d365" },
+            { x: 0.07, z: -0.05, color: "#b9a2e8" },
+        ].map(({ x, z, color }) => (
+            <group key={color}>
+                <mesh position={[x * 0.45, 1.97, z * 0.45]} rotation-z={-x}>
+                    <cylinderGeometry args={[0.008, 0.012, 0.48, 6]} />
+                    <meshStandardMaterial color="#4b8b4d" />
+                </mesh>
+                <mesh position={[x, 2.22, z]} castShadow>
+                    <sphereGeometry args={[0.065, 10, 8]} />
+                    <meshStandardMaterial color={color} roughness={0.7} />
+                </mesh>
+            </group>
+        ))}
+    </RigidBody>
 )
 
 const WallArt = () => (

@@ -5,6 +5,7 @@ const instructions = [
     { key: "Arrastrar", title: "Orbita la cámara", detail: "Mantén el clic izquierdo y arrastra para mirar alrededor." },
     { key: "Rueda", title: "Acércate o aléjate", detail: "Usa la rueda del ratón para controlar el zoom." },
     { key: "W A S D", title: "Recorre la escena", detail: "Muévete con WASD o con las flechas del teclado. Espacio permite saltar." },
+    { key: "E", title: "Agarra y suelta objetos", detail: "Acércate al balón o al cubo rosado y pulsa E para agarrarlo; vuelve a pulsarla para soltarlo." },
     { key: "Clic", title: "Descubre proyectos", detail: "Selecciona los objetos y puntos interactivos para ver más información." },
 ]
 

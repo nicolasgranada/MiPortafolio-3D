@@ -65,4 +65,14 @@ export const blenderModels = [
     'Material.012': '#8b5e3c',
     'Material.013': '#8b5e3c',
   } },
+  { url: '/models/comedor.glb', position: [-2.5, 0, 5], scale: 2.3, solid: true, removeNodes: ['Mur_FUTUR_Remy_06'], materialColors: {
+    Peinture_Blanc_Mat: '#8b5e3c',
+    Velour_Gris: '#24736a',
+  }, nodePositions: {
+    Empty_Chaise_Ekedalen001: [-0.38, 0, 0.7],
+    Empty_Chaise_Ekedalen002: [0.43, 0, 0.44],
+    Empty_Chaise_Ekedalen003: [0.42, 0, -0.44],
+    Empty_Chaise_Ekedalen004: [-0.34, 0, -0.68],
+  } },
+  { url: '/models/dispensador.glb', position: [8.75, 1.23, 2.55], rotation: [0, -Math.PI / 2, 0], scale: 0.5, solid: true, hideNodes: ['Ground'], transparentMaterials: { 'Glass Hack cycle': 0.18 } },
 ]

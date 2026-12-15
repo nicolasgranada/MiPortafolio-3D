@@ -7,13 +7,16 @@ export default function BlenderModel({
     solid = false,
     solidColliders = [],
     materialColors = {},
+    transparentMaterials = {},
     hideNodes = [],
     removeNodes = [],
     ...props
 }) {
     const { scene } = useGLTF(url)
     const toRemove = []
-    scene.traverse((o) => { if (removeNodes.includes(o.userData.name)) toRemove.push(o) })
+    scene.traverse((o) => {
+        if (removeNodes.includes(o.name) || removeNodes.includes(o.userData.name)) toRemove.push(o)
+    })
     toRemove.forEach((o) => o.removeFromParent())
     scene.traverse((o) => {
         if (o.isMesh) {
@@ -24,6 +27,13 @@ export default function BlenderModel({
             materials.forEach((material) => {
                 const color = materialColors[material?.name]
                 if (color && material.color) material.color.set(color)
+                const opacity = transparentMaterials[material?.name]
+                if (opacity !== undefined) {
+                    material.transparent = opacity < 1
+                    material.opacity = opacity
+                    material.depthWrite = opacity >= 1
+                    material.needsUpdate = true
+                }
             })
         }
     })
