@@ -152,6 +152,4 @@ Navegadores actuales (Chrome, Edge, Firefox, Safari). Con WebGPU se aprovecha el
 
 ## Créditos
 
-<<<<<<< HEAD
 Diseño, desarrollo y modelado 3D: **Nicolás Granada**. Proyecto desarrollado para el curso *Diseño de Experiencias Web 3D*, Universidad del Valle, 2026-2.
-=======
