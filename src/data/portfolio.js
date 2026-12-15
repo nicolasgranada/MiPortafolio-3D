@@ -65,7 +65,7 @@ export const blenderModels = [
     'Material.012': '#8b5e3c',
     'Material.013': '#8b5e3c',
   } },
-  { url: '/models/comedor.glb', position: [-2.5, 0, 5], scale: 2.3, solid: true, removeNodes: ['Mur_FUTUR_Remy_06'], materialColors: {
+  { url: '/models/comedor.glb', position: [-3.1, 0, 5], scale: 2.3, solid: true, removeNodes: ['Mur_FUTUR_Remy_06'], materialColors: {
     Peinture_Blanc_Mat: '#8b5e3c',
     Velour_Gris: '#24736a',
   }, nodePositions: {

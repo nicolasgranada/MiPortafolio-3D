@@ -2,6 +2,25 @@ import { useTexture } from "@react-three/drei"
 import { CuboidCollider, RigidBody } from "@react-three/rapier"
 import * as THREE from "three"
 
+const backWallGeometry = (() => {
+    const shape = new THREE.Shape()
+    shape.moveTo(0, 0)
+    shape.lineTo(20, 0)
+    shape.lineTo(20, 5)
+    shape.lineTo(0, 5)
+    shape.closePath()
+
+    const windowOpening = new THREE.Path()
+    windowOpening.moveTo(14.08, 1.78)
+    windowOpening.lineTo(14.08, 4.72)
+    windowOpening.lineTo(17.12, 4.72)
+    windowOpening.lineTo(17.12, 1.78)
+    windowOpening.closePath()
+    shape.holes.push(windowOpening)
+
+    return new THREE.ExtrudeGeometry(shape, { depth: 0.3, bevelEnabled: false })
+})()
+
 function WallEdgeLights({ enabled, color }) {
     const glow = enabled ? color : "#172033"
     const emissiveIntensity = enabled ? 2 : 0
@@ -50,7 +69,7 @@ function WallEdgeLights({ enabled, color }) {
             </mesh>
             <pointLight position={[-6, 3.8, -2.6]} color={color} intensity={lightIntensity} distance={10} />
             <pointLight position={[0, 3.8, -2.6]} color={color} intensity={lightIntensity} distance={10} />
-            <pointLight position={[6, 3.8, -2.6]} color={color} intensity={lightIntensity} distance={10} />
+            <pointLight position={[7.4, 3.8, -2.9]} color={color} intensity={lightIntensity} distance={10} />
             <pointLight position={[-9.35, 3.8, 0]} color={color} intensity={lightIntensity} distance={8} />
             <pointLight position={[-9.35, 3.8, 7]} color={color} intensity={lightIntensity} distance={8} />
         </>
@@ -79,8 +98,7 @@ export default function Floor({ lightsEnabled, lightColor, ...props }) {
                 <planeGeometry args={[20, 13.2]} />
                 <meshStandardMaterial map={texture} />
             </mesh>
-            <mesh position={[0, 2.5, -3.2]} receiveShadow>
-                <boxGeometry args={[20, 5, 0.3]} />
+            <mesh position={[-10, 0, -3.35]} geometry={backWallGeometry} receiveShadow>
                 <meshStandardMaterial color="#1e2a4a" roughness={0.8} metalness={0.1} />
             </mesh>
             <mesh position={[-10, 2.5, 3.4]} receiveShadow>

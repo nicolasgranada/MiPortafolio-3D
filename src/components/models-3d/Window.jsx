@@ -1,32 +1,16 @@
+import BlenderModel from "./BlenderModel"
+
+const WINDOW_TRANSPARENT_MATERIALS = { glass: 0.18 }
+const WINDOW_REMOVE_NODES = ["heater", "tubes", "windowsill"]
+
 export default function Window(props) {
     return (
-        <group {...props} dispose={null}>
-            <mesh position={[0, 0, 0.08]} castShadow>
-                <boxGeometry args={[2.8, 2, 0.18]} />
-                <meshStandardMaterial color="#5b3928" roughness={0.6} />
-            </mesh>
-            <mesh position={[0, 0, 0.2]}>
-                <planeGeometry args={[2.4, 1.55]} />
-                <meshStandardMaterial color="#7dd3fc" emissive="#2563eb" emissiveIntensity={0.45} roughness={0.2} metalness={0.1} />
-            </mesh>
-            <mesh position={[0, 0, 0.28]} castShadow>
-                <boxGeometry args={[0.12, 1.7, 0.12]} />
-                <meshStandardMaterial color="#8a5a3a" roughness={0.55} />
-            </mesh>
-            <mesh position={[0, 0, 0.28]} castShadow>
-                <boxGeometry args={[2.45, 0.12, 0.12]} />
-                <meshStandardMaterial color="#8a5a3a" roughness={0.55} />
-            </mesh>
-            <mesh position={[0, -1.42, 0.22]} castShadow>
-                <boxGeometry args={[3.1, 0.18, 0.55]} />
-                <meshStandardMaterial color="#6b3f29" roughness={0.65} />
-            </mesh>
-            <pointLight
-                color="#7dd3fc"
-                intensity={2}
-                distance={5}
-                position={[0, 0, 0.5]}
-            />
-        </group>
+        <BlenderModel
+            url="/models/ventana.glb"
+            scale={[2, 2, 2]}
+            transparentMaterials={WINDOW_TRANSPARENT_MATERIALS}
+            removeNodes={WINDOW_REMOVE_NODES}
+            {...props}
+        />
     )
 }

@@ -40,7 +40,7 @@ export default function EscenaPortafolio({
                 <Physics gravity={[0, -9.81, 0]}>
                     <Floor lightsEnabled={lightsEnabled} lightColor={lightColor} />
                     <Library position={[-5.4, 0, -2.75]} />
-                    <Window position={[5.6, 3.4, -3.08]} />
+                    <Window position={[5.6, 0, -2.93]} />
                     <RoomDecor />
                     <Player
                         bodyRef={playerBody}
