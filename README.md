@@ -1,56 +1,155 @@
-# 🌐 Portafolio Interactivo Web 3D — Nicolás Granada
+# Portafolio Web 3D · Nicolás Granada
 
-Aplicación web interactiva en 3D desarrollada como proyecto final para la asignatura **Diseño de Experiencias Web 3D (2026-2)**. El proyecto integra renderizado en tiempo real, modelado 3D optimizado, físicas, navegación interactiva y shaders personalizados con **GLSL** y **TSL (Three Shading Language)** sobre **WebGL / WebGPU**.
+Portafolio interactivo en 3D: una oficina de desarrollador que se recorre desde el navegador. Allí presento quién soy, mis habilidades y mis proyectos, y cómo contactarme.
 
-🔗 **Demo en vivo (Vercel):** [https://mi-portafolio-3-d.vercel.app/](https://mi-portafolio-3-d.vercel.app/)  
-💻 **Repositorio:** [https://github.com/nicolasgranada/MiPortafolio-3D](https://github.com/nicolasgranada/MiPortafolio-3D)
-
----
-
-## 🛠️ Stack Tecnológico
-
-* **Motor 3D & Renderizado:** Three.js (WebGLRenderer / WebGPURenderer)
-* **Frontend & UI:** [React / Vite / Vanilla JS — *ajustar según tu stack*] + HTML5 / CSS3
-* **Shaders & Materiales:** GLSL (`ShaderMaterial`) y TSL (`MeshStandardNodeMaterial` / nodos procedurales)
-* **Físicas:** [Cannon-es / Rapier — *ajustar según la librería usada*]
-* **Modelado y Texturizado 3D:** Blender (Modelado Low-Poly, UV Mapping, Baking PBR, exportación `.glb` / `.gltf`)
-* **Despliegue:** Vercel
+**Demo:** https://mi-portafolio-3-d.vercel.app/
+**Autor:** Nicolás Granada · Ingeniería de Sistemas, Universidad del Valle (Cali, Colombia)
+**Contacto:** [Correo](mailto:granada.nicolas@correounivalle.edu.co) · [LinkedIn](https://www.linkedin.com/in/nicofer10/) · [GitHub](https://github.com/nicolasgranada)
 
 ---
 
-## 🗺️ Arquitectura y Evolución por Sprints (Bitácora 2026-2)
+## ¿Qué encontrarás?
 
-El desarrollo se dividió en **4 Sprints** siguiendo la metodología ágil y los contenidos de la bitácora del curso:
+- **Pantalla de inicio** con menú, instrucciones, créditos, pantalla de carga con progreso y transición animada de cámara hacia la oficina.
+- **Oficina 3D** con escritorio, monitor con código, televisor con un videojuego dibujado en tiempo real, biblioteca, ventana, sala de estar y comedor.
+- **Cielo con paisaje que amanece y anochece** según la hora real de quien visita (con control manual de la hora).
+- **Tres proyectos** como objetos flotantes con brillo animado: al hacer clic se abre un panel con imagen, descripción, tecnologías y enlace.
+- **Paneles** de *Sobre mí*, *Habilidades*, *Contacto* y *Documentación*.
+- **Avatar** con modelo propio de Blender: camina, salta, balancea los brazos y puede agarrar objetos.
+- **Control de luces** (encender, apagar y cambiar el color) y selector de hora del día.
 
-### 🔹 Sprint 1: Fundamentos, Escena, Materiales e Iluminación (Semanas 1 – 4)
-* **Arquitectura Base:** Configuración de `Scene`, cámara perspectiva (`PerspectiveCamera`), controles de órbita (`OrbitControls`) y ciclo de renderizado (`requestAnimationFrame`).
-* **Geometrías y Materiales:** Construcción de primitivas base, implementación de **Matcaps** y materiales **PBR** (*Physically Based Rendering* con mapas de Albedo, Roughness, Metalness y Normal).
-* **Iluminación y Puesta en Escena:** Configuración de luces ambientales, direccionales y puntuales con proyección de sombras en tiempo real (`PCFSoftShadowMap`) y uso de *Helpers* durante la etapa de depuración.
+## Controles
 
-### 🔹 Sprint 2: Interactividad, Multimedia 3D, Físicas y Navegación (Semanas 5 – 8)
-* **Eventos y Animaciones:** Detección de interacciones mediante *Raycasting* (eventos de mouse/hover/clic), controles de teclado y transiciones fluidas de cámara.
-* **Contenido Integrado:** Renderizado de texto 3D (`TextGeometry`), elementos HTML proyectados en el espacio 3D (`CSS3DRenderer` / `Html`) y recursos multimedia integrados en la escena.
-* **Motor de Físicas y Navegación:** Implementación de colisiones, gravedad y cuerpos rígidos interactivos, junto con mecánicas de navegación guiada por las distintas secciones del portafolio (Sobre mí, Proyectos, Habilidades, Contacto).
-
-### 🔹 Sprint 3: Modelado 3D en Blender, Optimización y Baking (Semanas 9 – 12)
-* **Creación de Assets en Blender:** Diseño y modelado 3D de los elementos principales de la escena (ej. escritorio/entorno interactivo, avatares o estaciones de proyectos).
-* **Topología, UV Wrapping y Baking:** Limpieza de malla, despliegue de mapas UV y horneado (*baking*) de iluminación y texturas PBR para reducir el costo computacional en navegador.
-* **Optimización Web:** Exportación en formato `.glb` aplicando compresión (Draco/Meshopt) para garantizar tiempos de carga rápidos en Vercel.
-
-### 🔹 Sprint 4: Shaders Personalizados con GLSL y WebGPU / TSL (Semanas 13 – 15)
-* **Shaders en GLSL:** Desarrollo de `Vertex` y `Fragment Shaders` personalizados para efectos visuales dinámicos (ondas, hologramas, distorsiones o transiciones basadas en `uTime` y coordenadas UV).
-* **WebGPU & TSL (Three Shading Language):** Migración/integración de materiales basados en nodos mediante **TSL**, aprovechando el pipeline moderno de renderizado para generar efectos procedurales independientes de la API gráfica.
+| Acción | Cómo |
+|---|---|
+| Orbitar la cámara | Mantener clic y arrastrar |
+| Zoom | Rueda del mouse |
+| Mover al avatar | `W A S D` o flechas |
+| Saltar | `Espacio` |
+| Agarrar / soltar el balón o el cubo rosado | `E` |
+| Ver un proyecto | Clic sobre el objeto flotante |
+| Fijar la hora | Deslizador "Hora" (botón *Auto* = hora real) o `?hora=21` en la URL |
 
 ---
 
-## 🚀 Instalación y Ejecución Local
+## Tecnologías y para qué se usan
 
-1. **Clonar el repositorio:**
-   git clone [https://github.com/nicolasgranada/MiPortafolio-3D.git](https://github.com/nicolasgranada/MiPortafolio-3D.git)
-   cd MiPortafolio-3D
+| Tecnología | Uso en el proyecto |
+|---|---|
+| **React 19 + Vite** | Interfaz por componentes y servidor/compilador rápido |
+| **Three.js** | Motor 3D: geometrías, materiales, luces, sombras, cámaras |
+| **React Three Fiber** | Escribir la escena 3D de forma declarativa dentro de React |
+| **@react-three/drei** | Ayudas: `OrbitControls`, `Text3D`, `Html`, `useTexture`, `useGLTF`, `KeyboardControls`, `Float` |
+| **@react-three/rapier** | Física: gravedad, colisiones, avatar que no atraviesa muebles ni paredes |
+| **WebGPU + TSL** | Renderizador moderno y shaders escritos con Three Shading Language |
+| **Blender** | Modelado, UV, texturas PBR y exportación a `.glb` |
+| **Docker** | Ejecutar el proyecto en cualquier equipo |
+| **Git/GitHub, Taiga, Vercel** | Control de versiones, gestión de sprints y despliegue |
+| **oxlint** | Análisis estático del código |
 
-2.- **Instalar dependencias** 
-    npm install
+---
 
-3.- **Ejecutar el entorno de desarrollo**
-    npm run dev
+## Shaders (TSL)
+
+Se escribieron en **TSL (Three Shading Language)**: se programa con funciones de JavaScript y Three.js los compila a **WGSL** (WebGPU) o a **GLSL** (WebGL), por lo que el mismo código funciona en ambos.
+
+1. **Cielo y paisaje procedural** (`components/shaders/skyMaterial.js`, `SkyShader.jsx`): una esfera invertida que sigue a la cámara. Un único `uniform` (la dirección del sol, calculada con la hora) controla el degradado noche/día/atardecer, el sol y la luna con halo, las estrellas que titilan, las nubes que derivan y tres capas de montañas con nieve y perspectiva atmosférica.
+2. **Brillo animado de los proyectos** (`components/shaders/projectGlowMaterial.js`): *vertex shader* que ondula la malla y *fragment shader* con efecto Fresnel, pulso y banda de escaneo; el hover se anima mediante un `uniform`.
+3. **Ciclo día/noche** (`components/shaders/dayCycle.js`): la misma hora mueve el sol, la luz direccional, la niebla y los reflejos de la escena.
+
+**WebGPU con respaldo:** se usa `WebGPURenderer` si el navegador lo soporta; si no, el mismo renderizador con backend WebGL (los shaders siguen funcionando). Como último recurso, `WebGLRenderer` clásico con materiales estándar. La insignia "Render" abajo a la derecha indica cuál está activo.
+
+---
+
+## Estructura del proyecto
+
+```
+├── public/
+│   ├── models/            Modelos .glb hechos en Blender
+│   ├── ground-textures/   Texturas del suelo
+│   ├── matcaps/           Matcaps de objetos secundarios
+│   ├── skybox/            HDRI para reflejos
+│   ├── projects/          Imágenes de los proyectos
+│   └── fonts/             Tipografías (incluye JSON para texto 3D)
+├── src/
+│   ├── pages/world/
+│   │   ├── WorldPage.jsx        Canvas, renderizador, etapas (inicio → carga → transición → portafolio)
+│   │   └── EscenaPortafolio.jsx Escena principal con física
+│   ├── components/
+│   │   ├── Ambience.jsx / Controls.jsx   Luces, sombras, niebla, cámara orbital
+│   │   ├── models-3d/        Floor, Desk, Library, Window, Player, ProjectObject,
+│   │   │                     BlenderModel, Comedor, RoomDecor, RoomDisplays, Title3D, FallingBlocks…
+│   │   ├── shaders/          Cielo, ciclo día/noche y brillo de proyectos (TSL)
+│   │   ├── start-screen/     Menú, modales, pantalla de carga, escena de inicio
+│   │   └── ui/Overlay.jsx    HUD, paneles, control de hora y de luces
+│   └── data/portfolio.js     Todo el contenido editable (perfil, habilidades, proyectos, modelos)
+├── Dockerfile / docker-compose.yml
+└── vite.config.js
+```
+
+Para cambiar el contenido (textos, proyectos, enlaces o modelos) basta con editar `src/data/portfolio.js`.
+
+---
+
+## Temas del curso aplicados
+
+| Semana | Tema | Dónde se aplica |
+|---|---|---|
+| 1 | Fundamentos Web 3D, escena, cámara y renderizador | `WorldPage.jsx` (Canvas, cámara, renderizador) |
+| 2 | Geometrías, materiales básicos, modelos 3D, controles de cámara | `ProjectObject`, `Controls` (OrbitControls), `BlenderModel` |
+| 3 | Matcaps, texturas y PBR | Matcaps en objetos secundarios, textura del suelo, materiales con metalicidad y rugosidad |
+| 4 | Iluminación, sombras y puesta en escena | `Ambience.jsx`, luces puntuales, `castShadow` / `receiveShadow` |
+| 5 | Eventos de mouse, teclado y animaciones | Hover y clic en proyectos, `KeyboardControls`, animaciones con `damp` |
+| 6 | HTML 3D, texto 2D/3D y multimedia | `Html` (etiquetas ancladas), `Text3D`, panel con imagen del proyecto |
+| 7 | Físicas | Rapier: suelo, paredes, muebles, bloques que caen |
+| 8 | Mecánicas de navegación | Avatar con colisiones, salto, cámara que lo sigue, agarrar objetos con `E` |
+| 9–10 | Blender: modelado, PBR, importación y exportación | Modelos propios `.glb` (escritorio, televisor, comedor, dispensador, aire acondicionado, ventana, planta, balón, avatar) |
+| 11–12 | UV, topología y baking | Modelos optimizados con sus UV y texturas |
+| 13 | Shaders y GLSL | Shaders del cielo y del brillo de proyectos (TSL, que compila a GLSL/WGSL) |
+| 14 | WebGPU y TSL | `WebGPURenderer` con respaldo a WebGL y materiales de nodos |
+
+---
+
+## Sprints
+
+| Sprint | Periodo | Entregas principales |
+|---|---|---|
+| 1 | 6 oct – 3 nov | Base de la escena, cámara orbital, materiales PBR y matcaps, selección de proyectos por clic, navegación con teclado, colisión con el suelo |
+| 2 | 3 – 17 nov | Modelos de Blender, panel multimedia, etiquetas HTML ancladas, iluminación y sombras |
+| 3 | hasta 9 dic | Pantalla de inicio con menú y créditos, carga y transición de cámara, comedor, mejoras del avatar |
+| 4 | 12 – 15 dic | Shaders TSL (cielo con paisaje, ciclo día/noche, brillo de proyectos), WebGPU con respaldo, pantallas dinámicas, control de luces y ajustes finales |
+
+---
+
+## Ejecutar el proyecto
+
+Requisitos: Node.js 20 o superior.
+
+```bash
+git clone https://github.com/nicolasgranada/MiPortafolio-3D.git
+cd MiPortafolio-3D
+npm install
+npm run dev        # http://localhost:5173
+```
+
+Otros comandos:
+
+```bash
+npm run build      # compilación de producción
+npm run preview    # probar la compilación
+npm run lint       # análisis con oxlint
+```
+
+Con Docker:
+
+```bash
+docker compose up --build
+```
+
+## Compatibilidad
+
+Navegadores actuales (Chrome, Edge, Firefox, Safari). Con WebGPU se aprovecha el renderizador moderno; sin él, funciona con WebGL. Se recomienda aceleración por hardware activada.
+
+## Créditos
+
+Diseño, desarrollo y modelado 3D: **Nicolás Granada**. Proyecto desarrollado para el curso *Diseño de Experiencias Web 3D*, Universidad del Valle, 2026-2.
